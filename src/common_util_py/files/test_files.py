@@ -55,3 +55,22 @@ def test_write_list_dict_to_file_empty():
         with open(path, "r", encoding="utf-8") as f:
             loaded = json.load(f)
         assert loaded == []
+
+def test_write_to_file_thread_safety():
+    """Test that write_to_file is thread-safe."""
+    import threading
+    with tempfile.TemporaryDirectory() as tmpdir:
+        path = os.path.join(tmpdir, "concurrent.txt")
+        def write_content(content):
+            for _ in range(100):
+                write_to_file(path, content)
+
+        threads = [threading.Thread(target=write_content, args=(f"{i}\n",)) for i in range(5)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+
+        with open(path, "r", encoding="utf-8") as f:
+            lines = f.readlines()
+        assert len(lines) == 500  # 5 threads * 100 writes each
