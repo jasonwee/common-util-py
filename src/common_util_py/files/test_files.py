@@ -74,3 +74,13 @@ def test_write_to_file_thread_safety():
         with open(path, "r", encoding="utf-8") as f:
             lines = f.readlines()
         assert len(lines) == 500  # 5 threads * 100 writes each
+
+def test_write_list_dict_to_file_overwrites():
+    """Test that write_list_dict_to_file overwrites existing file content."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        path = os.path.join(tmpdir, "test.json")
+        write_list_dict_to_file(path, [{"old": 1}])
+        write_list_dict_to_file(path, [{"new": 2}])
+        with open(path, "r", encoding="utf-8") as f:
+            loaded = json.load(f)
+        assert loaded == [{"new": 2}]
