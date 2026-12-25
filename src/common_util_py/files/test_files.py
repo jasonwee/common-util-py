@@ -27,7 +27,12 @@ def test_write_to_file_appends():
 
 
 def test_write_list_dict_to_file():
-    """Test that write_list_dict_to_file writes a list of dicts as JSON."""
+    """
+    Test that write_list_dict_to_file writes a list of dicts as JSON.
+
+    This test verifies that a list of dictionaries is correctly serialized
+    to JSON format and written to the specified file.
+    """
     with tempfile.TemporaryDirectory() as tmpdir:
         path = os.path.join(tmpdir, "test.json")
         data = [{"a": 1}, {"b": 2}]
